@@ -2,6 +2,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.services.answer_chart import build_answer_chart
+from app.services.answer_graph import build_answer_graph, create_graph_query
 from app.services.cypher_generator import generate_cypher
 from app.services.neo4j_service import Neo4jService
 from app.services.ollama_service import OllamaService
@@ -163,6 +165,13 @@ def ask(request: QuestionRequest) -> dict:
         )
     try:
         rows = neo4j.run(cypher)
+        graph_spec = create_graph_query(cypher, rows)
+        graph = None
+        if graph_spec:
+            graph_rows = neo4j.run(
+                graph_spec["query"], graph_spec["parameters"]
+            )
+            graph = build_answer_graph(graph_rows, graph_spec["kind"])
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Query Neo4j gagal: {exc}") from exc
     finally:
@@ -170,4 +179,10 @@ def ask(request: QuestionRequest) -> dict:
 
     ollama = OllamaService()
     answer = ollama.chat(request.question, cypher, rows)
-    return {"answer": answer, "cypher": cypher, "rows": rows[:50]}
+    return {
+        "answer": answer,
+        "cypher": cypher,
+        "rows": rows[:50],
+        "chart": build_answer_chart(rows),
+        "graph": graph,
+    }

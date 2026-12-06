@@ -217,6 +217,49 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .ask-section .section-heading { align-items: flex-start; }
 .placeholder { color: var(--muted); }
 .answer { line-height: 1.65; white-space: pre-wrap; }
+.answer-chart {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+}
+.answer-chart figcaption { margin-bottom: 12px; }
+.answer-chart figcaption p { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; }
+.answer-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.answer-bars { display: grid; gap: 12px; }
+.answer-bar-row { min-width: 0; }
+.answer-bar-row .bar-label { font-size: 0.86rem; }
+.answer-bar-row .bar-label strong { font-variant-numeric: tabular-nums; }
+.network-graph {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+}
+.network-graph figcaption { margin-bottom: 14px; }
+.network-graph figcaption p { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; }
+.network-scroll { overflow-x: auto; border-radius: 8px; }
+.network-scroll:focus-visible { outline: 3px solid rgba(23, 107, 71, 0.3); }
+.network-scroll svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.network-edge { stroke: #728078; stroke-width: 1.8; }
+.network-node rect { stroke-width: 1.5; }
+.network-node-type { fill: #68766f; font-size: 10px; font-weight: 600; }
+.network-node-label { fill: #17231d; font-size: 13px; font-weight: 700; }
+.relationship-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.relationship-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.relationship-chip strong { color: var(--ink); font-family: Consolas, monospace; }
+.relationship-line { width: 16px; height: 2px; background: #728078; }
 .cypher {
   margin-top: 18px;
   padding: 12px;
@@ -228,6 +271,8 @@ button:disabled { opacity: 0.65; cursor: wait; }
 }
 table { width: 100%; margin-top: 18px; border-collapse: collapse; }
 th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px; }
+.answer-table-scroll { max-width: 100%; overflow-x: auto; }
+.answer-table-scroll:focus-visible { outline: 3px solid rgba(23, 107, 71, 0.3); }
 
 @media (max-width: 600px) {
   .app-shell { width: min(100% - 20px, 1180px); padding: 24px 0; }

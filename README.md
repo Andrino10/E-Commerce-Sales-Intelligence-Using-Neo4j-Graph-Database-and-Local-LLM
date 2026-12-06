@@ -3,7 +3,7 @@
 ## 1. Gambaran Umum
 
 Proyek ini mengembangkan aplikasi analisis transaksi e-commerce
-menggunakan **Graph Database Neo4j**, **Neo4j Graph Data Science
+menggunakan **Graph Database Neo4j**, **Neo4j wd
 (GDS)**, dan **Large Language Model (LLM) lokal Qwen3 melalui Ollama**.
 
 Pengguna dapat mengajukan pertanyaan bisnis dalam bahasa Indonesia.
@@ -593,6 +593,16 @@ jumlah transaksi untuk seluruh provinsi.
 Tren bulanan hanya mencakup transaksi dengan waktu pesanan tercatat.
 Pesanan yang terhubung ke beberapa kategori dapat muncul pada lebih dari
 satu kategori; jumlah kategori bukan pembagian unit produk.
+
+Setelah pertanyaan dijawab, UI juga menampilkan subgraf sampel yang
+diambil dari relasi Neo4j aktual. Jawaban kategori menampilkan
+`Order`--`CONTAINS_CATEGORY`--`ProductCategory`, jawaban wilayah
+menampilkan `Order`--`SHIPPED_TO`--`Region`, dan jawaban pembatalan
+menampilkan `Order` ke `OrderStatus` serta `ShippingOption`. Untuk
+menjaga keterbacaan dan beban query, visualisasi dibatasi maksimal 12
+pesanan sampel; angka agregasi tetap ditampilkan terpisah sebagai grafik
+dan tabel. Subgraf tersebut merupakan contoh relasi yang cocok dengan
+hasil, bukan seluruh isi database.
 
 ### Alur pertanyaan pengguna
 
