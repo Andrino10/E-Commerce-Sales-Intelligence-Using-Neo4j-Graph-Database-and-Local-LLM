@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analisis Transaksi E-Commerce</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header>
+      <p class="eyebrow">Neo4j + Qwen Lokal</p>
+      <h1>Analisis Transaksi E-Commerce</h1>
+      <p class="subtitle">Ajukan pertanyaan bisnis dalam bahasa Indonesia.</p>
+    </header>
+
+    <section class="status-card" aria-label="Status sistem">
+      <span id="neo4j-status" class="status-dot">Neo4j: memeriksa...</span>
+      <span id="ollama-status" class="status-dot">Ollama: memeriksa...</span>
+    </section>
+
+    <section class="ask-panel">
+      <label for="question">Pertanyaan</label>
+      <textarea id="question" rows="3"
+        placeholder="Contoh: Kategori produk apa yang memiliki jumlah transaksi terbanyak?"></textarea>
+      <button id="ask-button" type="button">Tanyakan</button>
+    </section>
+
+    <section id="result" class="result-card" aria-live="polite">
+      <p class="placeholder">Jawaban akan tampil di sini.</p>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
