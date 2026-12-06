@@ -29,6 +29,123 @@ def health() -> dict:
     }
 
 
+@router.get("/dashboard")
+def dashboard() -> dict:
+    neo4j = Neo4jService()
+    if not neo4j.verify():
+        neo4j.close()
+        raise HTTPException(
+            status_code=503,
+            detail="Neo4j tidak dapat dihubungi. Jalankan database terlebih dahulu.",
+        )
+
+    queries = {
+        "summary": """
+            MATCH (o:Order)
+            RETURN count(o) AS totalOrders,
+                   sum(o.totalPayment) AS totalRevenue,
+                   avg(o.totalPayment) AS averageOrderValue,
+                   count(CASE WHEN o.normalizedStatus = 'Batal' THEN 1 END) AS cancelledOrders,
+                   sum(o.returnedQty) AS returnedQty,
+                   count(o.createdAt) AS datedOrders
+        """,
+        "coverage": """
+            CALL () {
+                OPTIONAL MATCH (r:Region)
+                RETURN count(DISTINCT r.province) AS provinceCount,
+                       count(DISTINCT r.city) AS cityCount
+            }
+            CALL () {
+                OPTIONAL MATCH (c:ProductCategory)
+                RETURN count(c) AS categoryCount
+            }
+            CALL () {
+                OPTIONAL MATCH (p:PaymentMethod)
+                RETURN count(p) AS paymentMethodCount
+            }
+            CALL () {
+                OPTIONAL MATCH (s:ShippingOption)
+                RETURN count(s) AS shippingOptionCount
+            }
+            RETURN provinceCount, cityCount, categoryCount,
+                   paymentMethodCount, shippingOptionCount
+        """,
+        "monthlyTrend": """
+            MATCH (o:Order)-[:CREATED_IN]->(m:Month)
+            RETURN m.key AS month, count(DISTINCT o) AS transactions,
+                   sum(o.totalPayment) AS revenue
+            ORDER BY month
+        """,
+        "topCategories": """
+            MATCH (o:Order)-[:CONTAINS_CATEGORY]->(c:ProductCategory)
+            RETURN c.name AS category, count(DISTINCT o) AS transactions
+            ORDER BY transactions DESC
+            LIMIT 8
+        """,
+        "topProvinces": """
+            MATCH (o:Order)-[:SHIPPED_TO]->(r:Region)
+            RETURN r.province AS province, count(DISTINCT o) AS transactions
+            ORDER BY transactions DESC
+            LIMIT 8
+        """,
+        "provinces": """
+            MATCH (o:Order)-[:SHIPPED_TO]->(r:Region)
+            RETURN r.province AS province, count(DISTINCT o) AS transactions
+            ORDER BY transactions DESC
+        """,
+        "orderStatuses": """
+            MATCH (o:Order)
+            RETURN o.normalizedStatus AS status, count(o) AS transactions
+            ORDER BY transactions DESC
+        """,
+        "cancellationsByShipping": """
+            MATCH (o:Order)-[:USES_SHIPPING]->(s:ShippingOption)
+            WHERE o.normalizedStatus = 'Batal'
+            RETURN s.name AS shippingOption, count(DISTINCT o) AS transactions
+            ORDER BY transactions DESC
+            LIMIT 5
+        """,
+    }
+
+    try:
+        results = {
+            key: neo4j.run(query)
+            for key, query in queries.items()
+        }
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500, detail=f"Gagal mengambil statistik Neo4j: {exc}"
+        ) from exc
+    finally:
+        neo4j.close()
+
+    summary = results["summary"][0] if results["summary"] else {}
+    coverage = results["coverage"][0] if results["coverage"] else {}
+    return {
+        "summary": {
+            "totalOrders": summary.get("totalOrders", 0) or 0,
+            "totalRevenue": summary.get("totalRevenue", 0) or 0,
+            "averageOrderValue": summary.get("averageOrderValue", 0) or 0,
+            "cancelledOrders": summary.get("cancelledOrders", 0) or 0,
+            "returnedQty": summary.get("returnedQty", 0) or 0,
+            "datedOrders": summary.get("datedOrders", 0) or 0,
+        },
+        "coverage": {
+            "provinceCount": coverage.get("provinceCount", 0) or 0,
+            "cityCount": coverage.get("cityCount", 0) or 0,
+            "categoryCount": coverage.get("categoryCount", 0) or 0,
+            "paymentMethodCount": coverage.get("paymentMethodCount", 0) or 0,
+            "shippingOptionCount": coverage.get("shippingOptionCount", 0) or 0,
+        },
+        "monthlyTrend": results["monthlyTrend"],
+        "topCategories": results["topCategories"],
+        "topProvinces": results["topProvinces"],
+        "provinces": results["provinces"],
+        "orderStatuses": results["orderStatuses"],
+        "cancellationsByShipping": results["cancellationsByShipping"],
+    }
+
+
 @router.post("/ask")
 def ask(request: QuestionRequest) -> dict:
     cypher = generate_cypher(request.question)

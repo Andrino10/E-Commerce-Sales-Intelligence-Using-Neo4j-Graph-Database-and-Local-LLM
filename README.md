@@ -581,6 +581,19 @@ flowchart TD
                                       mengimpor dataset
   -----------------------------------------------------------------------
 
+### Dashboard statistik
+
+Frontend menampilkan statistik yang diambil langsung dari Neo4j melalui
+`GET /api/dashboard`, meliputi total transaksi dan pembayaran, rata-rata
+pembayaran per pesanan, pesanan batal, tren bulanan, kategori dan provinsi
+teratas, distribusi status, serta opsi pengiriman pada pesanan batal.
+Dashboard juga menampilkan jumlah provinsi, kota/kabupaten, kategori,
+metode pembayaran, dan opsi pengiriman yang tercatat, serta rincian
+jumlah transaksi untuk seluruh provinsi.
+Tren bulanan hanya mencakup transaksi dengan waktu pesanan tercatat.
+Pesanan yang terhubung ke beberapa kategori dapat muncul pada lebih dari
+satu kategori; jumlah kategori bukan pembagian unit produk.
+
 ### Alur pertanyaan pengguna
 
 1.  Pengguna mengirim pertanyaan dalam bahasa Indonesia.

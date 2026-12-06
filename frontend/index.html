@@ -9,9 +9,14 @@
 <body>
   <main class="app-shell">
     <header>
-      <p class="eyebrow">Neo4j + Qwen Lokal</p>
-      <h1>Analisis Transaksi E-Commerce</h1>
-      <p class="subtitle">Ajukan pertanyaan bisnis dalam bahasa Indonesia.</p>
+      <div>
+        <p class="eyebrow">Neo4j + Qwen Lokal</p>
+        <h1>Analisis Transaksi E-Commerce</h1>
+        <p class="subtitle">Pantau performa penjualan dan telusuri pola transaksi.</p>
+      </div>
+      <button id="refresh-dashboard" class="button-secondary" type="button">
+        Perbarui data
+      </button>
     </header>
 
     <section class="status-card" aria-label="Status sistem">
@@ -19,6 +24,78 @@
       <span id="ollama-status" class="status-dot">Ollama: memeriksa...</span>
     </section>
 
+    <section class="dashboard-section" aria-labelledby="dashboard-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Ringkasan data</p>
+          <h2 id="dashboard-title">Dashboard statistik</h2>
+        </div>
+        <p id="dashboard-updated" class="muted" role="status">Memuat statistik...</p>
+      </div>
+
+      <div id="dashboard-error" class="dashboard-error" role="alert" hidden></div>
+      <div id="dashboard-content" aria-busy="true">
+        <div id="dashboard-kpis" class="kpi-grid"></div>
+        <section class="coverage-section" aria-labelledby="coverage-title">
+          <div class="section-heading">
+            <div>
+              <h3 id="coverage-title">Cakupan entitas</h3>
+              <p class="muted">Jumlah nilai unik yang terhubung pada data transaksi.</p>
+            </div>
+          </div>
+          <div id="coverage-grid" class="coverage-grid"></div>
+        </section>
+        <div class="dashboard-grid">
+          <article class="chart-card chart-card-wide">
+            <div class="chart-heading">
+              <div>
+                <h3>Tren transaksi bulanan</h3>
+                <p>Transaksi dengan waktu pesanan tercatat</p>
+              </div>
+            </div>
+            <div id="monthly-chart" class="chart-area"></div>
+          </article>
+          <article class="chart-card">
+            <h3>Kategori teratas</h3>
+            <p>Jumlah pesanan yang terhubung ke kategori</p>
+            <div id="category-chart" class="bar-chart"></div>
+          </article>
+          <article class="chart-card">
+            <h3>Provinsi dengan transaksi terbanyak</h3>
+            <p>Jumlah pesanan menurut wilayah tujuan</p>
+            <div id="province-chart" class="bar-chart"></div>
+            <details class="detail-list">
+              <summary id="province-list-summary">Lihat daftar semua provinsi</summary>
+              <div id="province-table"></div>
+            </details>
+          </article>
+          <article class="chart-card">
+            <h3>Status pesanan</h3>
+            <p>Distribusi status yang dinormalisasi</p>
+            <div id="status-chart" class="status-chart"></div>
+          </article>
+          <article class="chart-card">
+            <h3>Pengiriman pada pesanan batal</h3>
+            <p>Opsi pengiriman yang terkait dengan pembatalan</p>
+            <div id="shipping-chart" class="bar-chart"></div>
+          </article>
+        </div>
+        <p class="dashboard-note">
+          Catatan: satu pesanan dapat memiliki beberapa kategori. Nilai kategori
+          bukan kuantitas produk per kategori. Tren bulanan tidak mencakup
+          pesanan tanpa waktu tercatat.
+        </p>
+      </div>
+    </section>
+
+    <section class="ask-section" aria-labelledby="ask-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Analisis interaktif</p>
+          <h2 id="ask-title">Tanyakan data</h2>
+          <p class="subtitle">Ajukan pertanyaan bisnis dalam bahasa Indonesia.</p>
+        </div>
+      </div>
     <section class="ask-panel">
       <label for="question">Pertanyaan</label>
       <textarea id="question" rows="3"
@@ -28,6 +105,7 @@
 
     <section id="result" class="result-card" aria-live="polite">
       <p class="placeholder">Jawaban akan tampil di sini.</p>
+    </section>
     </section>
   </main>
   <script src="/static/app.js"></script>
